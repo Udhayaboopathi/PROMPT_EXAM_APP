@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <meta charset="UTF-8" />
+    <title>Submission Complete</title>
+    <meta name="viewport" content="width=device-width,initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-50 min-h-screen flex items-center justify-center px-4">
+    <div class="bg-white shadow rounded p-6 max-w-3xl w-full">
+      <h1 class="text-2xl font-bold mb-4">Submission Received</h1>
+      {% if email %}
+      <p class="text-sm text-gray-600 mb-1">
+        <span class="font-semibold">Email:</span>
+        <span class="font-mono">{{ email }}</span>
+      </p>
+      {% endif %}
+      <p class="text-sm text-gray-600 mb-1">
+        <span class="font-semibold">Submitted At:</span> {{ submitted_at or
+        "Recorded" }}
+      </p>
+      <p class="text-sm text-gray-600 mb-1">
+        <span class="font-semibold">Suspicious Count:</span> {{ suspicious_count
+        }}
+      </p>
+      <p class="text-sm text-gray-600 mb-4">
+        <span class="font-semibold">Answer Length (chars):</span> {{ answer_len
+        }}
+      </p>
+      <p class="text-sm text-gray-500 mb-6">
+        Your answer is locked. If there is an issue please inform the
+        invigilator immediately.
+      </p>
+
+      <div class="mb-6">
+        <h2 class="text-lg font-semibold mb-2">
+          Suspicious & Finalization Events
+        </h2>
+        {% if suspicious_logs and suspicious_logs|length > 0 %}
+        <div class="overflow-auto max-h-64 border rounded">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-100">
+              <tr>
+                <th class="px-3 py-2 text-left">Time (UTC)</th>
+                <th class="px-3 py-2 text-left">Action</th>
+                <th class="px-3 py-2 text-left">IP</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for log in suspicious_logs %}
+              <tr class="border-b">
+                <td class="px-3 py-1">{{ log.timestamp }}</td>
+                <td class="px-3 py-1">{{ log.action }}</td>
+                <td class="px-3 py-1">{{ log.ip }}</td>
+              </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        {% else %}
+        <p class="text-xs text-gray-500">
+          No suspicious or finalize events recorded.
+        </p>
+        {% endif %}
+      </div>
+
+      <a
+        href="/exam/logout"
+        class="inline-block bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded"
+      >
+        Logout
+      </a>
+    </div>
+  </body>
+</html>
+<!-- (Main submitted page showing submission details and logs) -->

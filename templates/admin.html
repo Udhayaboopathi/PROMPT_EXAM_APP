@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Admin Panel - Exam</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <script src="https://cdn.tailwindcss.com"></script>
+  </head>
+  <body class="bg-gray-100 min-h-screen">
+    <div class="max-w-7xl mx-auto py-6 px-4">
+      <div class="flex items-center justify-between">
+        <h1 class="text-2xl font-bold">Admin Panel</h1>
+        <div class="flex items-center space-x-2">
+          <span
+            id="ws-pill"
+            class="px-2 py-1 rounded bg-red-100 text-red-800 text-sm"
+            >WS: disconnected</span
+          >
+          <span
+            id="state-pill"
+            class="px-2 py-1 rounded bg-gray-200 text-gray-800 text-sm"
+            >State: unknown</span
+          >
+          <span
+            id="state-timer"
+            class="px-2 py-1 rounded bg-gray-200 text-gray-800 text-sm hidden"
+            >--:--:--</span
+          >
+          <input
+            id="minutes-input"
+            type="number"
+            min="1"
+            value="60"
+            class="border rounded px-2 py-1 w-20"
+            title="Duration (min)"
+          />
+          <button
+            id="start-exam"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded"
+            disabled
+          >
+            Start All
+          </button>
+          <button
+            id="end-exam"
+            class="bg-red-600 hover:bg-red-700 text-white px-4 py-2 rounded"
+            disabled
+          >
+            End All
+          </button>
+          <a
+            class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded"
+            href="/admin/export?format=csv"
+            target="_blank"
+            >CSV</a
+          >
+          <a
+            class="bg-green-700 hover:bg-green-800 text-white px-4 py-2 rounded"
+            href="/admin/export?format=xlsx"
+            target="_blank"
+            >Excel</a
+          >
+        </div>
+      </div>
+
+      <!-- Students -->
+      <div class="mt-6 bg-white rounded shadow p-4">
+        <h2 class="text-lg font-semibold mb-3">Students</h2>
+        <div class="overflow-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-3 py-2 text-left">Email</th>
+                <th class="px-3 py-2 text-left">Name</th>
+                <th class="px-3 py-2 text-left">PC</th>
+                <th class="px-3 py-2 text-left">IP</th>
+                <th class="px-3 py-2 text-left">Status</th>
+                <th class="px-3 py-2 text-left">Suspicious</th>
+                <th class="px-3 py-2 text-left">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="students-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Submissions -->
+      <div class="mt-6 bg-white rounded shadow p-4">
+        <div class="flex items-center justify-between mb-3">
+          <h2 class="text-lg font-semibold">Submissions</h2>
+          <div class="flex items-center space-x-2">
+            <input
+              id="sub-search"
+              type="text"
+              placeholder="Filter by email..."
+              class="border px-2 py-1 rounded text-sm"
+            />
+            <button
+              id="refresh-subs"
+              class="bg-gray-600 hover:bg-gray-700 text-white text-sm px-3 py-1 rounded"
+            >
+              Refresh
+            </button>
+          </div>
+        </div>
+        <div class="overflow-auto">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-3 py-2 text-left">Email</th>
+                <th class="px-3 py-2 text-left">Submitted At</th>
+                <th class="px-3 py-2 text-left">Suspicious</th>
+                <th class="px-3 py-2 text-left">Auto</th>
+                <th class="px-3 py-2 text-left">Words</th>
+                <th class="px-3 py-2 text-left">Chars</th>
+                <th class="px-3 py-2 text-left">View</th>
+              </tr>
+            </thead>
+            <tbody id="subs-body"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Logs -->
+      <div class="mt-6 bg-white rounded shadow p-4">
+        <h2 class="text-lg font-semibold mb-3">Logs</h2>
+        <div class="overflow-auto max-h-80">
+          <table class="min-w-full text-sm">
+            <thead class="bg-gray-50">
+              <tr>
+                <th class="px-3 py-2 text-left">Time</th>
+                <th class="px-3 py-2 text-left">Email</th>
+                <th class="px-3 py-2 text-left">IP</th>
+                <th class="px-3 py-2 text-left">Action</th>
+              </tr>
+            </thead>
+            <tbody id="logs-body"></tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- Modal -->
+    <div
+      id="answer-modal"
+      class="fixed inset-0 bg-black/60 hidden items-center justify-center z-50"
+    >
+      <div
+        class="bg-white w-full max-w-3xl mx-4 rounded shadow-lg flex flex-col max-h-[90vh]"
+      >
+        <div class="flex items-center justify-between px-4 py-2 border-b">
+          <h3 id="modal-title" class="font-semibold text-lg">Answer</h3>
+          <div class="flex items-center space-x-2">
+            <button
+              id="modal-copy"
+              class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs px-2 py-1 rounded"
+            >
+              Copy
+            </button>
+            <button
+              id="modal-close"
+              class="text-gray-500 hover:text-gray-700 text-xl leading-none"
+            >
+              &times;
+            </button>
+          </div>
+        </div>
+        <div class="p-4 overflow-auto">
+          <pre id="modal-answer" class="whitespace-pre-wrap text-sm"></pre>
+        </div>
+        <div class="px-4 py-2 border-t text-right">
+          <button
+            id="modal-close-bottom"
+            class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-1 rounded"
+          >
+            Close
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Toast -->
+    <div id="toast" class="fixed bottom-4 right-4 z-50 hidden">
+      <div class="bg-gray-900 text-white text-sm px-4 py-2 rounded shadow">
+        <span id="toast-msg">Copied</span>
+      </div>
+    </div>
+
+    <script>
+      window.ADMIN = {
+        wsToken: "{{ ws_token }}",
+        ws: null,
+        wsUrlBase:
+          (location.protocol === "https:" ? "wss://" : "ws://") +
+          location.host +
+          "/ws/admin?token={{ ws_token }}",
+        api: {
+          start: "/admin/start",
+          end: "/admin/end",
+          startStudent: "/admin/start_student",
+          endStudent: "/admin/end_student",
+          submissions: "/admin/submissions",
+        },
+      };
+    </script>
+    <script src="/static/js/admin.js"></script>
+  </body>
+</html>

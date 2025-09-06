@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8" />
+  <title>Exam Login</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-100 min-h-screen flex items-center justify-center px-4">
+  <div class="bg-white p-6 rounded shadow w-full max-w-sm">
+    <h1 class="text-xl font-bold mb-4">Student Login</h1>
+    {% if error %}
+      <div class="bg-red-100 text-red-700 text-sm px-3 py-2 rounded mb-4">{{ error }}</div>
+    {% endif %}
+    <form method="POST" action="/exam/login" class="space-y-4">
+      <div>
+        <label class="block text-sm font-medium mb-1">Email</label>
+        <input name="email" type="email" required class="w-full border rounded px-3 py-2 text-sm focus:outline-none focus:ring" />
+      </div>
+      <button class="w-full bg-indigo-600 hover:bg-indigo-700 text-white font-semibold py-2 rounded">
+        Continue
+      </button>
+    </form>
+  </div>
+</body>
+</html>

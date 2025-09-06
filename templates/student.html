@@ -1,0 +1,31 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Student Waiting</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 min-h-screen">
+  <div class="max-w-2xl mx-auto py-10 px-4">
+    <h1 class="text-2xl font-bold mb-6">Student Details</h1>
+    <div class="bg-white rounded shadow p-5">
+      <p class="mb-2"><span class="font-semibold">Name:</span> {{ student_name }}</p>
+      <p class="mb-2"><span class="font-semibold">Email:</span> {{ email }}</p>
+      <p class="mb-2"><span class="font-semibold">PC Number:</span> {{ pc_number or "-" }}</p>
+      <p class="mb-2">
+        <span class="font-semibold">Status:</span>
+        <span id="status-pill" class="px-2 py-1 rounded bg-gray-200 text-gray-800 text-sm">{{ status }}</span>
+      </p>
+      <p class="text-sm text-gray-600">Please wait. When the invigilator starts your exam this page will switch automatically.</p>
+    </div>
+    <p class="mt-6 text-xs text-gray-500">Keep this page open.</p>
+  </div>
+  <script>
+    const proto = location.protocol === "https:" ? "wss://" : "ws://";
+    const wsUrl = proto + location.host + "/ws/student?email=" + encodeURIComponent("{{ email }}");
+    window.WAIT = { wsUrl };
+  </script>
+  <script src="/static/js/student_wait.js"></script>
+</body>
+</html>
